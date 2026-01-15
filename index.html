@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Guide Docker & MariaDB sur Windows</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        line-height: 1.6;
+        padding: 20px;
+        max-width: 900px;
+        margin: auto;
+      }
+      h1,
+      h2,
+      h3 {
+        color: #2c3e50;
+      }
+      pre {
+        background: #f4f4f4;
+        padding: 10px;
+        border-left: 3px solid #3498db;
+        overflow-x: auto;
+      }
+      a {
+        color: #3498db;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      code {
+        font-family: monospace;
+        background: #eee;
+        padding: 2px 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Guide Docker & MariaDB sur Windows</h1>
+
+    <p>
+      Ce guide décrit comment installer Docker et MariaDB sur Windows, utiliser
+      Ubuntu via WSL, créer une base de données et importer un fichier SQL.
+    </p>
+
+    <h2>1. Prérequis</h2>
+    <ul>
+      <li>Windows 11 avec WSL2 activé</li>
+      <li>
+        <a href="https://www.docker.com/products/docker-desktop" target="_blank"
+          >Docker Desktop</a
+        >
+      </li>
+      <li><a href="https://mariadb.org/" target="_blank">MariaDB</a></li>
+      <li>WSL/Ubuntu (ex: Ubuntu 20.04 LTS)</li>
+    </ul>
+
+    <h2>2. Installer Docker et WSL</h2>
+    <p>Installer Docker Desktop, activer l’intégration WSL, et vérifier :</p>
+    <pre>
+wsl --list --verbose
+docker --version
+</pre
+    >
+
+    <h2>3. Lancer MariaDB avec Docker</h2>
+    <p>Créer un conteneur MariaDB :</p>
+    <pre>
+docker run --name mariadb-dev -e MYSQL_ROOT_PASSWORD=&lt;MYSQL_ROOT_PASSWORD&gt; -p 3306:3306 -d mariadb:11
+</pre
+    >
+
+    <p>Vérifier que le conteneur est actif :</p>
+    <pre>
+docker ps
+</pre
+    >
+
+    <h2>4. Créer un utilisateur et une base de données</h2>
+    <pre>
+docker exec -it mariadb-dev mariadb -u root -p
+# Entrez le mot de passe root : &lt;MYSQL_ROOT_PASSWORD&gt;
+
+CREATE DATABASE app_db;
+CREATE USER '&lt;MYSQL_USER&gt;'@'%' IDENTIFIED BY '&lt;MYSQL_PASSWORD&gt;';
+GRANT ALL PRIVILEGES ON app_db.* TO '&lt;MYSQL_USER&gt;'@'%';
+FLUSH PRIVILEGES;
+EXIT;
+</pre
+    >
+
+    <h2>5. Importer le fichier schema.sql</h2>
+    <p>Copier le fichier depuis Windows vers le conteneur :</p>
+    <pre>
+docker cp C:\Dev\ecommerce\backend\schema\schema.sql mariadb-dev:/schema.sql
+</pre
+    >
+
+    <p>Importer le fichier :</p>
+    <pre>
+docker exec -i mariadb-dev mariadb -u &lt;MYSQL_USER&gt; -p app_db &lt; /schema.sql
+# Entrez le mot de passe : &lt;MYSQL_PASSWORD&gt;
+</pre
+    >
+
+    <h2>6. Vérifier l’import</h2>
+    <pre>
+docker exec -it mariadb-dev mariadb -u &lt;MYSQL_USER&gt; -p app_db
+# SHOW TABLES;
+</pre
+    >
+
+    <h2>7. Ressources utiles</h2>
+    <ul>
+      <li>
+        <a href="https://docs.docker.com/get-started/" target="_blank"
+          >Docker Documentation</a
+        >
+      </li>
+      <li>
+        <a
+          href="https://mariadb.com/kb/en/getting-started-with-mariadb/"
+          target="_blank"
+          >MariaDB Documentation</a
+        >
+      </li>
+    </ul>
+
+    <p>Fin du guide.</p>
+  </body>
+</html>
